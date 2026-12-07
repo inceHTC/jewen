@@ -6,7 +6,7 @@ import { Children, useEffect, useRef } from "react";
  * Kendiliğinden, yavaş ve kesintisiz sola kayan ürün şeridi.
  * - Üzerine gelince durur; dokunma, sürükleme ya da tekerlekle gezildiğinde kısa süre sonra kaldığı yerden devam eder.
  * - Liste iki kez çizilir; ilk yarının sonuna gelince fark edilmeden başa sarar.
- * - Ekranda görünmüyorsa ya da "hareketi azalt" açıksa kaymaz (elle kaydırılabilir).
+ * - Ekranda görünmüyorsa kaymaz. "Hareketi azalt" açıksa daha yavaş kayar; her zaman dokunarak durdurulabilir.
  */
 export function AutoScrollRail({
   children,
@@ -32,7 +32,8 @@ export function AutoScrollRail({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Bazı telefonlarda bu ayar açık olabilir; şerit durmaz, yalnızca yavaşlar
+    const rate = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? speed * 0.6 : speed;
 
     let visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
@@ -47,7 +48,7 @@ export function AutoScrollRail({
       last = now;
       const half = el.scrollWidth / 2;
       if (visible && !hovering.current && now >= resumeAt.current && half > el.clientWidth / 2) {
-        pos += (speed * dt) / 1000;
+        pos += (rate * dt) / 1000;
         if (pos >= half) pos -= half;
         el.scrollLeft = pos;
       } else {
@@ -79,16 +80,24 @@ export function AutoScrollRail({
       role="region"
       aria-label={label}
       className="scrollbar-none overflow-x-auto"
-      onMouseEnter={() => (hovering.current = true)}
-      onMouseLeave={() => {
-        hovering.current = false;
-        holdFor(600);
+      // Yalnızca gerçek fare imleci durdurur; dokunmatikte "hover" kalıcı duraklatma yapmasın
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") hovering.current = true;
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") {
+          hovering.current = false;
+          holdFor(600);
+        }
       }}
       onPointerDown={() => holdFor(2500)}
       onTouchStart={() => holdFor(2500)}
       onTouchEnd={() => holdFor(2500)}
       onWheel={() => holdFor(2500)}
-      onFocus={() => (hovering.current = true)}
+      // Klavyeyle gezinirken (odak görünürken) durur
+      onFocus={(e) => {
+        if ((e.target as HTMLElement).matches(":focus-visible")) hovering.current = true;
+      }}
       onBlur={() => (hovering.current = false)}
     >
       <ul className="flex w-max gap-2 px-4 sm:px-8">

@@ -277,12 +277,18 @@ body {
   animation: fade-in 0.3s ease both;
 }
 
+/*
+  "Hareketi azalt" açıkken animasyonlar anında son haline geçer ve bir kez oynar
+  (sonsuz döngüdekiler 0,01 ms'de tekrar ederek yanıp sönmesin diye iterasyon 1'e indirilir).
+  Pırıltılar yerinde yavaşça belirip sönen hafif bir efekt olduğu için bu kuraldan muaftır.
+*/
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.sparkle),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
