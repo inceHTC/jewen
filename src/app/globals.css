@@ -211,23 +211,24 @@ body {
 }
 
 /* Harflerin üzerinde parlayıp sönen dört köşeli yıldızlar (pırlanta pırıltısı) */
+/* Yumuşak parlama: ~0,9 sn belirir, kısa süre parlar, ~0,9 sn söner */
 @keyframes twinkle {
   0%,
   100% {
     opacity: 0;
-    transform: scale(0.2) rotate(-45deg);
+    transform: scale(0.3) rotate(-12deg);
   }
-  12% {
+  10% {
     opacity: 1;
     transform: scale(1) rotate(0deg);
   }
-  24% {
+  18% {
     opacity: 0.85;
-    transform: scale(0.8) rotate(20deg);
+    transform: scale(0.9) rotate(6deg);
   }
-  36% {
+  28% {
     opacity: 0;
-    transform: scale(0.2) rotate(45deg);
+    transform: scale(0.3) rotate(12deg);
   }
 }
 .sparkle {
@@ -236,8 +237,8 @@ body {
   clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.9));
-  animation: twinkle 6s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.85));
+  animation: twinkle 9s ease-in-out infinite;
 }
 
 @keyframes drawer-in {

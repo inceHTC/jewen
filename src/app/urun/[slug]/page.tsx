@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductRail } from "@/components/ProductRail";
+import { RecentlyViewed, TrackView } from "@/components/RecentlyViewed";
 import { Suspense } from "react";
 import { getCategory, getProduct, getSub, pairPrice, products } from "@/lib/products";
 import { formatPrice, installment } from "@/lib/format";
@@ -182,6 +183,9 @@ async function ProductDetails({ params }: { params: PageProps<"/urun/[slug]">["p
           <ProductRail title="Bunları da beğenebilirsiniz" href={`/urunler?kategori=${category.slug}`} items={related} />
         </div>
       )}
+
+      <RecentlyViewed excludeId={product.id} divider />
+      <TrackView productId={product.id} />
     </>
   );
 }

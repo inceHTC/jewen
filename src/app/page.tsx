@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgePercent, PenLine, Ruler } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
+import { AutoScrollRail } from "@/components/AutoScrollRail";
 import { ProductRail } from "@/components/ProductRail";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { categories, img, products } from "@/lib/products";
 import heroImage from "../../public/images/hero.jpg";
 import kapakAltin from "../../public/images/kapak-altin.jpg";
@@ -17,26 +19,26 @@ const fourCs = [
   { term: "Kesim", def: "Işığın taştan nasıl geri döndüğü. Parıltıyı en çok etkileyen özellik budur." },
 ];
 
-/** Hero başlığındaki pırıltılar: 6 saniyelik döngüye eşit yayılır, aynı anda 5–6 tanesi görünür */
+/** Hero başlığındaki pırıltılar: 9 saniyelik döngüye eşit yayılır, yumuşakça belirip söner */
 const heroSparkles: { pos: React.CSSProperties; size: string; delay: string }[] = [
   { pos: { left: "3%", top: "2%" }, size: "0.43em", delay: "1.20s" },
-  { pos: { left: "22%", top: "-8%" }, size: "0.25em", delay: "4.20s" },
-  { pos: { left: "40%", top: "4%" }, size: "0.33em", delay: "2.53s" },
-  { pos: { left: "58%", top: "-4%" }, size: "0.22em", delay: "5.53s" },
-  { pos: { right: "18%", top: "10%" }, size: "0.38em", delay: "1.87s" },
-  { pos: { right: "2%", top: "-2%" }, size: "0.28em", delay: "6.53s" },
-  { pos: { left: "10%", top: "30%" }, size: "0.22em", delay: "3.53s" },
-  { pos: { left: "33%", top: "34%" }, size: "0.28em", delay: "4.87s" },
-  { pos: { right: "30%", top: "28%" }, size: "0.22em", delay: "2.87s" },
-  { pos: { right: "8%", top: "38%" }, size: "0.35em", delay: "5.87s" },
-  { pos: { left: "2%", bottom: "26%" }, size: "0.25em", delay: "1.53s" },
-  { pos: { left: "20%", bottom: "8%" }, size: "0.38em", delay: "4.53s" },
-  { pos: { left: "38%", bottom: "30%" }, size: "0.22em", delay: "3.20s" },
-  { pos: { left: "50%", bottom: "6%" }, size: "0.3em", delay: "6.20s" },
-  { pos: { left: "62%", bottom: "22%" }, size: "0.22em", delay: "2.20s" },
-  { pos: { right: "14%", bottom: "34%" }, size: "0.28em", delay: "5.20s" },
-  { pos: { left: "28%", bottom: "-6%" }, size: "0.22em", delay: "3.87s" },
-  { pos: { right: "26%", bottom: "4%" }, size: "0.33em", delay: "6.87s" },
+  { pos: { left: "22%", top: "-8%" }, size: "0.25em", delay: "5.70s" },
+  { pos: { left: "40%", top: "4%" }, size: "0.33em", delay: "3.20s" },
+  { pos: { left: "58%", top: "-4%" }, size: "0.22em", delay: "7.70s" },
+  { pos: { right: "18%", top: "10%" }, size: "0.38em", delay: "2.21s" },
+  { pos: { right: "2%", top: "-2%" }, size: "0.28em", delay: "9.20s" },
+  { pos: { left: "10%", top: "30%" }, size: "0.22em", delay: "4.70s" },
+  { pos: { left: "33%", top: "34%" }, size: "0.28em", delay: "6.70s" },
+  { pos: { right: "30%", top: "28%" }, size: "0.22em", delay: "3.71s" },
+  { pos: { right: "8%", top: "38%" }, size: "0.35em", delay: "8.21s" },
+  { pos: { left: "2%", bottom: "26%" }, size: "0.25em", delay: "1.70s" },
+  { pos: { left: "20%", bottom: "8%" }, size: "0.38em", delay: "6.20s" },
+  { pos: { left: "38%", bottom: "30%" }, size: "0.22em", delay: "4.20s" },
+  { pos: { left: "50%", bottom: "6%" }, size: "0.3em", delay: "8.70s" },
+  { pos: { left: "62%", bottom: "22%" }, size: "0.22em", delay: "2.70s" },
+  { pos: { right: "14%", bottom: "34%" }, size: "0.28em", delay: "7.20s" },
+  { pos: { left: "28%", bottom: "-6%" }, size: "0.22em", delay: "5.21s" },
+  { pos: { right: "26%", bottom: "4%" }, size: "0.33em", delay: "9.70s" },
 ];
 
 const editorials = [
@@ -303,27 +305,30 @@ export default function Home() {
 
       <section
         aria-labelledby="cift-alyanslar"
-        className="mx-auto max-w-[1600px] px-4 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16"
+        className="mx-auto max-w-[1600px] pb-16 pt-12 sm:pb-24 sm:pt-16"
       >
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex items-end justify-between gap-4 px-4 sm:px-8">
           <h2 id="cift-alyanslar" className="font-display text-2xl font-light sm:text-4xl">
             Çift alyanslar
           </h2>
           <p className="text-xs text-taupe-ink sm:text-sm">Çift alımda %5 avantajlı fiyat</p>
         </div>
-        <ul className="scrollbar-none mt-6 flex snap-x gap-2 overflow-x-auto sm:grid sm:grid-cols-3 sm:overflow-visible">
-          {pairRings.map((p) => (
-            <li key={p.id} className="w-[calc(50%-4px)] shrink-0 snap-start sm:w-auto">
-              <ProductCard product={p} variant="cift" />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-6">
+          <AutoScrollRail label="Çift alyanslar">
+            {pairRings.map((p) => (
+              <ProductCard key={p.id} product={p} variant="cift" />
+            ))}
+          </AutoScrollRail>
+        </div>
         <div className="mt-8 text-center sm:mt-10">
           <Link href="/urunler?kategori=yuzuk&alt=alyans" className="link-under">
             Tüm alyansları keşfedin
           </Link>
         </div>
       </section>
+
+      {/* En son gezdikleriniz — yalnızca daha önce ürün gezildiyse görünür */}
+      <RecentlyViewed divider />
 
       {/* Hizmetler — mobilde görsel solda, metin sağda */}
       <section id="hizmetler" className="mx-auto max-w-[1600px] scroll-mt-40 px-4 sm:px-8">

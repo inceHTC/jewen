@@ -12,11 +12,14 @@ export function ProductRail({
   intro,
   href,
   items,
+  action,
 }: {
   title: string;
   intro?: string;
-  href: string;
+  href?: string;
   items: Product[];
+  /** Başlığın altında gösterilecek ek kontrol (örn. "Geçmişi temizle") */
+  action?: React.ReactNode;
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const scroll = (dir: 1 | -1) => {
@@ -29,6 +32,7 @@ export function ProductRail({
       <div className="mx-auto max-w-[1600px] px-4 text-center sm:px-8">
         <h2 className="font-display text-3xl font-light sm:text-5xl">{title}</h2>
         {intro && <p className="mx-auto mt-2 max-w-lg text-sm text-taupe-ink sm:mt-4 sm:text-base">{intro}</p>}
+        {action && <div className="mt-3">{action}</div>}
       </div>
       <div className="relative mx-auto mt-6 max-w-[1600px] px-4 sm:mt-12 sm:px-8">
         <ul ref={ref} className="scrollbar-none flex snap-x snap-mandatory gap-2 overflow-x-auto">
@@ -55,11 +59,13 @@ export function ProductRail({
           <ChevronRight size={20} strokeWidth={1.2} />
         </button>
       </div>
-      <div className="mt-8 text-center sm:mt-10">
-        <Link href={href} className="link-under">
-          Tümünü keşfedin
-        </Link>
-      </div>
+      {href && (
+        <div className="mt-8 text-center sm:mt-10">
+          <Link href={href} className="link-under">
+            Tümünü keşfedin
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

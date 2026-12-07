@@ -58,10 +58,12 @@ type State = {
   users: User[];
   sessionUserId: string | null;
   orders: Order[];
+  /** En son gezilen ürünlerin kimlikleri, en yenisi başta */
+  recent: string[];
 };
 
 const KEY = "sirma-store-v1";
-const initial: State = { cart: [], favorites: [], users: [], sessionUserId: null, orders: [] };
+const initial: State = { cart: [], favorites: [], users: [], sessionUserId: null, orders: [], recent: [] };
 
 let state: State = initial;
 let loaded = false;
@@ -169,6 +171,20 @@ export function setQty(key: string, qty: number) {
 
 export function removeFromCart(key: string) {
   setState((s) => ({ ...s, cart: s.cart.filter((i) => i.key !== key) }));
+}
+
+// ---------- En son gezilenler
+
+const RECENT_LIMIT = 12;
+
+export function trackView(productId: string) {
+  load();
+  if (state.recent[0] === productId) return;
+  setState((s) => ({ ...s, recent: [productId, ...s.recent.filter((id) => id !== productId)].slice(0, RECENT_LIMIT) }));
+}
+
+export function clearRecent() {
+  setState((s) => ({ ...s, recent: [] }));
 }
 
 // ---------- Favoriler
