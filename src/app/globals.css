@@ -32,6 +32,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Mobilde dokununca çıkan gri vurguyu kaldır (uygulama hissi) */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

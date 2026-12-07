@@ -8,18 +8,22 @@ export function ProductCard({
   product,
   priority = false,
   variant,
+  showPairPrice = false,
 }: {
   product: Product;
   priority?: boolean;
   /** "cift": çift alyans olarak gösterilir (fiyat ve link çift içindir) */
   variant?: Variant;
+  /** Tek fiyatının altında çift fiyatını da göster (alyans listesi "Tümü") */
+  showPairPrice?: boolean;
 }) {
   const sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
   const isPair = variant === "cift" && product.pairable;
   const href = `/urun/${product.slug}${isPair ? "?adet=cift" : ""}`;
   const price = isPair ? pairPrice(product) : product.price;
   const oldPrice = isPair ? product.price * 2 : product.oldPrice;
-  const badge = isPair ? "Çift" : product.oldPrice ? "İndirimde" : product.isNew ? "Yeni" : null;
+  // Görsel üzerinde tek/çift yazılmaz; seçim ürün sayfasında yapılır
+  const badge = product.oldPrice ? "İndirimde" : product.isNew ? "Yeni" : null;
   const label = isPair ? `${product.name}, çift` : product.name;
 
   return (
@@ -56,6 +60,9 @@ export function ProductCard({
           {oldPrice && <span className="mr-2 text-taupe-ink line-through">{formatPrice(oldPrice)}</span>}
           {formatPrice(price)}
         </p>
+        {showPairPrice && product.pairable && !isPair && (
+          <p className="mt-0.5 text-xs text-taupe-ink tabular-nums">Çift: {formatPrice(pairPrice(product))}</p>
+        )}
       </div>
     </article>
   );

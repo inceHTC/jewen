@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { categories, goldPrices, products } from "@/lib/products";
 import { formatDecimal } from "@/lib/format";
@@ -110,9 +110,7 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="mx-auto grid h-[72px] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:h-[88px]">
           <div className="flex items-center gap-1">
-            <IconLink label="Menüyü aç" onClick={ui.openMenu} className="lg:hidden">
-              <Menu size={22} strokeWidth={1.2} />
-            </IconLink>
+            {/* Mobilde menü alttaki "Kategoriler" sekmesinden açılır */}
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}

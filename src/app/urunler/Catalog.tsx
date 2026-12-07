@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
@@ -39,8 +40,22 @@ const selectCls = "select-line w-full min-w-0 lg:w-auto";
 type Tab = { key: string | null; name: string; count: number; href: string; active: boolean };
 
 function Tabs({ items, small = false }: { items: Tab[]; small?: boolean }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const activeKey = items.find((t) => t.active)?.name;
+
+  // Seçili sekme dar ekranda kenarda kalmasın: liste içinde görünür alana kaydır
+  useEffect(() => {
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !el) return;
+    const left = el.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft || left + el.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: left - (list.clientWidth - el.offsetWidth) / 2 });
+    }
+  }, [activeKey]);
+
   return (
-    <ul className={`scrollbar-none -mx-1 flex overflow-x-auto px-1 ${small ? "gap-5" : "gap-7"}`}>
+    <ul ref={listRef} className={`scrollbar-none -mx-1 flex overflow-x-auto px-1 ${small ? "gap-5" : "gap-7"}`}>
       {items.map((t) => (
         <li key={t.name} className="shrink-0">
           <Link
@@ -52,7 +67,6 @@ function Tabs({ items, small = false }: { items: Tab[]; small?: boolean }) {
             }`}
           >
             {t.name}
-            <span className="ml-1.5 font-normal tracking-normal text-taupe tabular-nums">{t.count}</span>
           </Link>
         </li>
       ))}
@@ -103,12 +117,12 @@ export function Catalog() {
   // Kategori, alt kategori ve malzeme dışındaki filtreler
   const scope = products.filter(
     (p) =>
-      (!q ||
-        normalize(
-          `${p.name} ${p.metal} ${p.karat} ${p.stone ?? ""} ${getCategory(p.category)?.name} ${
-            getSub(p.category, p.sub)?.name ?? ""
-          }`,
-        ).includes(normalize(q))),
+      !q ||
+      normalize(
+        `${p.name} ${p.metal} ${p.karat} ${p.stone ?? ""} ${getCategory(p.category)?.name} ${
+          getSub(p.category, p.sub)?.name ?? ""
+        }`,
+      ).includes(normalize(q)),
   );
 
   const inMaterial = scope.filter((p) => !malzeme || p.material === malzeme);
@@ -123,13 +137,12 @@ export function Catalog() {
     materials.map((m) => [m.slug, materialBase.filter((p) => p.material === m.slug).length]),
   );
 
-  // Kartlar: alyans sayfasında her model tek ve çift olarak ayrı kart
-  const entries: { product: Product; variant?: Variant }[] = isAlyans
-    ? results.flatMap((p) => [
-        ...(adet !== "cift" ? [{ product: p }] : []),
-        ...(adet !== "tek" && p.pairable ? [{ product: p, variant: "cift" as const }] : []),
-      ])
-    : results.map((p) => ({ product: p }));
+  // Kartlar: alyans sayfasında "Tümü"de her model bir kez (tek fiyatı + altında çift fiyatı),
+  // "Çift alyans" sekmesinde çift fiyatıyla, "Tek alyans" sekmesinde tek fiyatıyla gösterilir
+  const entries: { product: Product; variant?: Variant; showPairPrice?: boolean }[] =
+    isAlyans && adet === "cift"
+      ? results.filter((p) => p.pairable).map((p) => ({ product: p, variant: "cift" as const }))
+      : results.map((p) => ({ product: p, showPairPrice: isAlyans && !adet }));
   if (siralama === "fiyat-artan")
     entries.sort((a, b) => unitPrice(a.product, a.variant) - unitPrice(b.product, b.variant));
   if (siralama === "fiyat-azalan")
@@ -167,7 +180,7 @@ export function Catalog() {
 
   const pairCount = results.filter((p) => p.pairable).length;
   const alyansTabs: Tab[] = [
-    { key: null, name: "Tümü", count: results.length + pairCount, href: hrefWith({ adet: null }), active: !adet },
+    { key: null, name: "Tümü", count: results.length, href: hrefWith({ adet: null }), active: !adet },
     { key: "tek", name: "Tek alyans", count: results.length, href: hrefWith({ adet: "tek" }), active: adet === "tek" },
     { key: "cift", name: "Çift alyans", count: pairCount, href: hrefWith({ adet: "cift" }), active: adet === "cift" },
   ];
@@ -266,7 +279,7 @@ export function Catalog() {
                   .filter((m) => (materialCounts.get(m.slug) ?? 0) > 0 || m.slug === malzeme)
                   .map((m) => (
                     <option key={m.slug} value={m.slug}>
-                      {m.name} ({materialCounts.get(m.slug) ?? 0})
+                      {m.name}
                     </option>
                   ))}
               </select>
@@ -290,9 +303,9 @@ export function Catalog() {
       </div>
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-8">
-        <div className="flex items-center justify-between py-5 text-sm text-taupe-ink">
-          <span className="tabular-nums">{entries.length} ürün</span>
-          {q && (
+        {/* Ürün sayısı gösterilmez; aramada yalnızca "Aramayı temizle" bağlantısı */}
+        {q ? (
+          <div className="flex justify-end py-5 text-sm text-taupe-ink">
             <Link
               href={hrefWith({ q: null })}
               scroll={false}
@@ -300,8 +313,10 @@ export function Catalog() {
             >
               Aramayı temizle <X size={13} aria-hidden />
             </Link>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="h-6 sm:h-8" />
+        )}
 
         {entries.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
@@ -310,6 +325,7 @@ export function Catalog() {
                 key={`${e.product.id}-${e.variant ?? "tek"}`}
                 product={e.product}
                 variant={e.variant}
+                showPairPrice={e.showPairPrice}
                 priority={i < 4}
               />
             ))}
